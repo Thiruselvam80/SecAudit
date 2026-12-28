@@ -1,10 +1,12 @@
 # SecAudit
 
+[![SecAudit CI](https://github.com/Thiruselvam80/SecAudit/actions/workflows/audit.yml/badge.svg?branch=main)](https://github.com/Thiruselvam80/SecAudit/actions/workflows/audit.yml)
+
 A single-host configuration integrity monitor built with Python 3.11, SQLite, FastAPI and browser JavaScript. The default profile is an isolated demo. No administrator access is needed.
 
 ## Start on Windows
 
-Double-click **Start-SecAudit.cmd** in this folder. Keep the terminal open while using the dashboard. On a fresh copy, the launcher uses Python and pip to set up a virtual environment. The prepared local project already has one. Stop with Ctrl+C.
+Double-click **Start-SecAudit.cmd** in this folder. Keep the terminal open while using the dashboard. On a fresh copy, the launcher uses Python and pip to set up a virtual environment. Stop with Ctrl+C.
 
 If the browser does not open, visit http://127.0.0.1:8765/ and paste the session token printed in the terminal. Keep it private. The launcher requests automatic sign-in in your default browser. Run without `--open` to avoid passing the token to a browser process.
 
@@ -16,7 +18,7 @@ If the browser does not open, visit http://127.0.0.1:8765/ and paste the session
 4. Choose **Restore sample**. Expect 8 scanned, 8 passed and 0 findings. Open **History** to compare both reports or **Export JSON** to save one.
 5. Choose **Simulate change** to repeat. While the server runs it scans every 300 seconds. The demo persists across restarts. Only the demo can write to its own SSH copy.
 
-## Build from an empty checkout
+## Set up from source
 
 Use Python 3.11 with pip. Run these commands in the folder containing this README.
 
@@ -96,9 +98,11 @@ On Windows, start Docker Desktop with Linux containers and double-click **Deploy
 
 ### Offline installation for Docker Hub DNS failures
 
-Download **SecAudit-offline** from a successful main-branch run of this repository. Extract it into a fresh folder and double-click **Deploy-Docker.cmd** with Docker Desktop running. The included Python 3.11 launcher needs no pip packages. It verifies the archive, loads the Linux AMD64 image, and starts Compose with builds and registry pulls disabled. The checksum checks for transfer damage. Use only a trusted run of this private repository.
+Open [SecAudit Actions](https://github.com/Thiruselvam80/SecAudit/actions/workflows/audit.yml), choose a successful run on `main` and download **SecAudit-offline** under **Artifacts**. Sign in to GitHub if prompted. Extract it into a fresh folder and double-click **Deploy-Docker.cmd** with Docker Desktop running. The included Python 3.11 launcher needs no pip packages. It verifies the archive, loads the Linux AMD64 image, and starts Compose with builds and registry pulls disabled. The checksum checks for transfer damage. Use a trusted run from this repository. Bundles expire after 14 days.
 
 For an existing checkout, place the archive and its .sha256 file in the .state directory. Those files take precedence over a source build. Move both out when you want to build local changes. This solution leaves your host DNS and proxy settings unchanged.
+
+The Docker deployment and dashboard were confirmed working on Windows with Docker Desktop. See the [verification guide](TESTING.md) for automated checks and the manual demo walkthrough.
 
 ### Manual Compose setup
 

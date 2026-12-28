@@ -1,10 +1,18 @@
 # Verification guide
 
-## Local results
+## Deployment verification
 
-Tested with Windows, Python 3.11.15 and the project virtual environment. All 17 unittest cases passed. The eight-file integrity gate passed. A separate changed fixture produced a nonzero exit code. The live Uvicorn process answered an authenticated loopback overview request with HTTP 200. The API tests checked all static assets, blocked requests without credentials and exercised scan, report, review, approval and demo endpoints.
+On 28 December 2026, the project owner confirmed that SecAudit ran on Windows with Docker Desktop and that the dashboard opened. The offline image checksum matched the image exported by [GitHub Actions run 4](https://github.com/Thiruselvam80/SecAudit/actions/runs/52273546755). The Windows browser check was manual.
 
-Node syntax checking passed. A JavaScript smoke test rendered the five sections and a finding detail using actual scan data with a simulated document. The embedded browser timed out reaching the local server, so visual layout, browser sign-in and browser downloads remain unverified. Docker Compose configuration validated on Windows. The local Windows Docker engine was inaccessible to the test session. [GitHub Actions run 2](https://github.com/Thiruselvam80/SecAudit/actions/runs/52272240317) passed the integrity gate, both operating system test jobs and the Compose deployment checks. The workflow published the tested Linux AMD64 image to GHCR and verified the registry digest. This hosted run used a temporary volume and does not establish that a container is running on the Windows desktop.
+| Environment | Verified behavior |
+| --- | --- |
+| Windows and Ubuntu runners | All 17 Python tests passed on each platform. The JavaScript syntax check passed. |
+| Integrity gate | All eight approved sample files passed. A changed SSH fixture triggered a failing exit code in the test suite. |
+| Docker Compose on Linux | The API rejected anonymous requests. The demo detected the modified SSH file and policy violation, then reported a clean scan after restoration. Scan history survived container recreation. |
+| Offline deployment | The launcher verified the archive, loaded the Linux AMD64 image and reached the authenticated API with builds and registry pulls disabled. |
+| Image publication | The workflow published the tested image to GitHub Container Registry and verified the commit tag's digest. |
+
+The hosted Docker checks use an isolated demo volume. Browser interactions such as filtering findings and downloading reports are covered by the manual checklist below.
 
 ## Repeat automated checks
 
