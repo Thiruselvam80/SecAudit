@@ -94,6 +94,12 @@ Send `Authorization: Bearer YOUR_TOKEN` with every API request. All endpoints ar
 
 On Windows, start Docker Desktop with Linux containers and double-click **Deploy-Docker.cmd**. The launcher builds the local source, checks the authenticated API and opens the dashboard. It keeps its private access token in `.state/docker-token`. Keep this directory private. Stop the container with Docker Desktop or use `docker compose -p secaudit stop` after setting the token as shown below. For this launcher, reuse the existing token with `$env:SECAUDIT_TOKEN = Get-Content .state/docker-token`.
 
+### Offline installation for Docker Hub DNS failures
+
+Download **SecAudit-offline** from a successful main-branch run of this repository. Extract it into a fresh folder and double-click **Deploy-Docker.cmd** with Docker Desktop running. The included Python 3.11 launcher needs no pip packages. It verifies the archive, loads the Linux AMD64 image, and starts Compose with builds and registry pulls disabled. The checksum checks for transfer damage. Use only a trusted run of this private repository.
+
+For an existing checkout, place the archive and its .sha256 file in the .state directory. Those files take precedence over a source build. Move both out when you want to build local changes. This solution leaves your host DNS and proxy settings unchanged.
+
 ### Manual Compose setup
 
 The included Compose profile runs the demo as a non-root user with a dedicated volume and a loopback port. Run with Docker Desktop in Linux container mode or a Linux Docker engine. Stop the native app first if it uses the same port.

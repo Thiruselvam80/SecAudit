@@ -9,3 +9,5 @@ __pycache__/
 local.json
 reports/
 .pytest_cache/
+
+secaudit-linux-amd64.tar.gz*

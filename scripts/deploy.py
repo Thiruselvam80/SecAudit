@@ -1,5 +1,7 @@
 """Launch the local demo on Docker Desktop without requiring registry credentials."""
 import argparse
+import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
@@ -12,6 +14,20 @@ import webbrowser
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = "http://127.0.0.1:8765/"
+
+
+def offline_image():
+    for folder in (ROOT / ".state", ROOT):
+        image = folder / "secaudit-linux-amd64.tar.gz"
+        if image.is_file():
+            expected = image.with_suffix(".gz.sha256").read_text(encoding="ascii").split()[0]
+            with image.open("rb") as stream:
+                actual = hashlib.file_digest(stream, "sha256").hexdigest()
+            if not hmac.compare_digest(actual, expected):
+                raise ValueError("Offline image checksum mismatch. Download a fresh copy.")
+            print("Verified offline image", actual, flush=True)
+            return image
+    return None
 
 
 def deploy():
@@ -27,6 +43,7 @@ def deploy():
     env["SECAUDIT_TOKEN"] = secrets.token_urlsafe(32)
     compose = docker + ["compose", "-p", "secaudit"]
     subprocess.run([*compose, "config", "--quiet"], env=env, check=True)
+    image = offline_image()
     if args.check:
         print("Compose configuration validated.")
         return
@@ -41,7 +58,13 @@ def deploy():
     if len(token) < 32 or not all(c.isalnum() or c in "-_" for c in token):
         raise ValueError("The existing Docker token is invalid.")
     env["SECAUDIT_TOKEN"] = token
-    subprocess.run([*compose, "up", "--build", "-d", "--wait", "--wait-timeout", "120"],
+    if image:
+        print("Loading the tested image without Docker Hub...", flush=True)
+        subprocess.run([*docker, "image", "load", "--input", str(image)], check=True)
+        options = ["--no-build", "--pull", "never"]
+    else:
+        options = ["--build"]
+    subprocess.run([*compose, "up", *options, "-d", "--wait", "--wait-timeout", "120"],
                    env=env, check=True)
     req = urllib.request.Request(URL + "api/overview", headers={"Authorization": "Bearer " + token})
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -61,5 +84,5 @@ if __name__ == "__main__":
         deploy()
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         print("Could not deploy SecAudit.", exc, file=sys.stderr)
-        print("Confirm Docker Desktop is running Linux containers and port 8765 is available.", file=sys.stderr)
+        print("If the build cannot reach Docker Hub, use the offline bundle described in README.md.", file=sys.stderr)
         sys.exit(1)
