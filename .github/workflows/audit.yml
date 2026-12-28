@@ -1,0 +1,78 @@
+name: SecAudit
+on: [push, pull_request, workflow_dispatch]
+concurrency:
+  group: secaudit-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: trusted
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Compare candidate files with the trusted checkout
+        working-directory: trusted
+        run: |
+          cmp approved.json ../candidate/approved.json
+          python3 -m secaudit.gate ../candidate/examples/config
+  tests:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m unittest discover -s tests -v
+      - run: node --check secaudit/web/app.js
+  container:
+    needs: [integrity, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Generate temporary demo credentials
+        run: |
+          token=$(openssl rand -hex 32)
+          echo "::add-mask::$token"
+          echo "SECAUDIT_TOKEN=$token" >> "$GITHUB_ENV"
+      - name: Deploy to an isolated Docker Compose environment
+        run: docker compose up --build --detach --wait --wait-timeout 120
+      - name: Check authentication, drift, recovery and persistence
+        run: python3 scripts/check_container.py
+      - name: Publish tested image on main
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag secaudit:local "$image:$GITHUB_SHA"
+          docker push "$image:$GITHUB_SHA"
+          docker tag secaudit:local "$image:latest"
+          docker push "$image:latest"
+          echo "Published \`$image:$GITHUB_SHA\` and \`$image:latest\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs --tail=80
+      - name: Remove ephemeral test deployment
+        if: always()
+        run: docker compose down --volumes

@@ -1,0 +1,6 @@
+{
+  "inbound": [
+    {"protocol": "tcp", "port": 443},
+    {"protocol": "tcp", "port": 22}
+  ]
+}

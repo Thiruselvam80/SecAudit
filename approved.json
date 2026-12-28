@@ -1,0 +1,10 @@
+{
+  "network/firewall.json": "0adb324cd5e685ad9da753d10ebd5004fb924626facf09170362a036d4f73b42",
+  "network/hosts": "b69b2c741be48691edabe3771c644c70473ccd6aa8effd9f17cc07fa129917f9",
+  "ssh/sshd_config": "689574721c2b5e23cfb26b6a6d36308524320ca196676e5111d5eb243c8ab8fd",
+  "system/backup.ini": "7c22cd796f179b295d39f1767b80374757fecf88f2395e68c6f8e5c103848fd3",
+  "system/limits.conf": "ce10a02314b0f24190c815da4ff8de97ad0bc0279b4a1ee55540a82bf216e9cd",
+  "system/logging.json": "42edbc1506b9beba21e3cc8a556f47ec5363d23e2fa73f6e054f3ab0ea6cb4c0",
+  "web/app.ini": "780e630262f34236a52e1f6126073d2c75a9f1387a4bd39dd99cdec5135bb52c",
+  "web/nginx.conf": "4403aaa6477ca5e33d2b5dc67604a2d99bbe5c7a930f1fb2c9e4e03af8fcff08"
+}

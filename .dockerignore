@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!approved.json
+!secaudit/
+!secaudit/**
+!examples/
+!examples/**
+**/__pycache__/
+**/*.pyc

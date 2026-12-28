@@ -1,0 +1,6 @@
+{
+  "paths": ["examples/config"],
+  "key_only": true,
+  "inbound_tcp": [22, 443],
+  "interval_seconds": 300
+}

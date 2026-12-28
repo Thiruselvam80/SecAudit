@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecAudit · Integrity monitor</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head><body>
+<div id="login" hidden><form id="auth"><img src="mark.svg" width="40" alt=""><h1>Open SecAudit</h1>
+<p>Use the private access token printed in the terminal when you started SecAudit.</p>
+<label>Access token<input type="password" required id="token" autocomplete="off"></label>
+<button class="primary">Open dashboard</button><p id="loginMessage" role="alert"></p></form></div>
+<div id="workspace" hidden>
+<aside><header><img src="mark.svg" alt="" width="31">SecAudit</header>
+<div class="eyebrow">Workspace</div><nav id="nav"></nav>
+<div class="bottom"><div id="scheduler"></div><button data-action="logout">Lock dashboard</button></div></aside>
+<main>
+<div id="top"><div id="host"></div><span id="mode"></span></div>
+<section id="body"></section>
+</main></div>
+<dialog id="drawer"><button aria-label="Close" class="close" data-action="close">×</button><div id="details"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

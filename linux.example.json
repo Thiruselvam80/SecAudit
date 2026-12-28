@@ -1,0 +1,5 @@
+{
+  "paths": ["/etc/hosts", "/etc/ssh/sshd_config"],
+  "key_only": true,
+  "interval_seconds": 300
+}

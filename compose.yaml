@@ -1,0 +1,18 @@
+services:
+  secaudit:
+    image: secaudit:local
+    build: .
+    restart: unless-stopped
+    hostname: secaudit-demo
+    environment:
+      SECAUDIT_TOKEN: ${SECAUDIT_TOKEN:?Supply a private random URL-safe token of at least 32 characters}
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - audit-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  audit-data:
