@@ -92,6 +92,10 @@ Send `Authorization: Bearer YOUR_TOKEN` with every API request. All endpoints ar
 
 ## Docker
 
+On Windows, start Docker Desktop with Linux containers and double-click **Deploy-Docker.cmd**. The launcher builds the local source, checks the authenticated API and opens the dashboard. It keeps its private access token in `.state/docker-token`. Keep this directory private. Stop the container with Docker Desktop or use `docker compose -p secaudit stop` after setting the token as shown below. For this launcher, reuse the existing token with `$env:SECAUDIT_TOKEN = Get-Content .state/docker-token`.
+
+### Manual Compose setup
+
 The included Compose profile runs the demo as a non-root user with a dedicated volume and a loopback port. Run with Docker Desktop in Linux container mode or a Linux Docker engine. Stop the native app first if it uses the same port.
 
 ```powershell
@@ -106,7 +110,7 @@ Use the displayed token locally. In a POSIX shell, use `export SECAUDIT_TOKEN=$(
 
 Run `python -m secaudit.gate`. This checks the eight sample files and explicit policy rules against `approved.json`. It exits nonzero for drift. The portable gate ignores ownership and mode differences between platforms except for the POSIX world-write policy.
 
-For pull requests, the workflow runs the base revision's checker and manifest against the candidate files. It rejects manifest edits in the same comparison. The push check is a consistency test within a single revision. Protect the base branch, workflow and manifest independently. Require the integrity job and an authorized baseline release process for intentional changes. Avoid automatically generating a new manifest from a candidate. The included workflow runs tests on Windows and Ubuntu. No remote repository or branch rules are created by the local build.
+For pull requests, the workflow runs the base revision's checker and manifest against the candidate files. It rejects manifest edits in the same comparison. The push check is a consistency test within a single revision. Protect the base branch, workflow and manifest independently. Require the integrity job and an authorized baseline release process for intentional changes. Avoid automatically generating a new manifest from a candidate. The included workflow runs tests on Windows and Ubuntu. On pushes to main, the pipeline deploys the demo on an isolated runner and tests authentication, simulated drift, recovery and history persistence across container recreation. It publishes the tested Linux AMD64 image to `ghcr.io/thiruselvam80/secaudit` with both the commit ID and `latest` as tags. The workflow checks the remote image and removes the temporary deployment. The persistent local Windows deployment is managed separately. [View workflow runs](https://github.com/Thiruselvam80/SecAudit/actions/workflows/audit.yml).
 
 ## Troubleshooting
 

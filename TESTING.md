@@ -4,7 +4,7 @@
 
 Tested with Windows, Python 3.11.15 and the project virtual environment. All 17 unittest cases passed. The eight-file integrity gate passed. A separate changed fixture produced a nonzero exit code. The live Uvicorn process answered an authenticated loopback overview request with HTTP 200. The API tests checked all static assets, blocked requests without credentials and exercised scan, report, review, approval and demo endpoints.
 
-Node syntax checking passed. A JavaScript smoke test rendered the five sections and a finding detail using actual scan data with a simulated document. The embedded browser timed out reaching the local server, so visual layout, browser sign-in and browser downloads remain unverified. Docker Compose configuration validated. The Docker engine was unavailable. Container startup, Linux execution and hosted GitHub Actions remain unverified.
+Node syntax checking passed. A JavaScript smoke test rendered the five sections and a finding detail using actual scan data with a simulated document. The embedded browser timed out reaching the local server, so visual layout, browser sign-in and browser downloads remain unverified. Docker Compose configuration validated on Windows. The local Windows Docker engine was inaccessible to the test session. [GitHub Actions run 2](https://github.com/Thiruselvam80/SecAudit/actions/runs/52272240317) passed the integrity gate, both operating system test jobs and the Compose deployment checks. The workflow published the tested Linux AMD64 image to GHCR and verified the registry digest. This hosted run used a temporary volume and does not establish that a container is running on the Windows desktop.
 
 ## Repeat automated checks
 
