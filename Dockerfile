@@ -1,5 +1,6 @@
 FROM python:3.11-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 SECAUDIT_CONTAINER=1
+LABEL org.opencontainers.image.source="https://github.com/Thiruselvam80/SecAudit"
 WORKDIR /app
 COPY requirements.txt .
 RUN python -m pip install --no-cache-dir -r requirements.txt && useradd --system --uid 10001 audituser && mkdir /data && chown audituser /data
